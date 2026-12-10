@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Loader2, Plus, Printer, Receipt, RefreshCw, Search } from "lucide-react";
+import { Loader2, Pencil, Plus, Printer, Receipt, RefreshCw, Search } from "lucide-react";
 import api from "@/lib/api";
 import { fetchCashMemoTemplate, fillCashMemoTemplate } from "@/lib/cash-memo-template";
 import { toast } from "sonner";
@@ -170,7 +170,7 @@ export default function CashMemosPage() {
                   <TableHead>Consignee</TableHead>
                   <TableHead>From</TableHead>
                   <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="text-right">Copy</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -186,11 +186,18 @@ export default function CashMemosPage() {
                     <TableCell className="max-w-[240px] truncate">{memo.consignee || "—"}</TableCell>
                     <TableCell>{memo.from || "—"}</TableCell>
                     <TableCell className="text-right font-medium">₹{(Number(memo.totalAmount) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-                    <TableCell className="text-right">
-                      <Button size="sm" variant="outline" onClick={() => handleReprint(memo)} disabled={printingId === memo._id}>
-                        {printingId === memo._id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
-                        Print copy
-                      </Button>
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-2">
+                        <Button size="sm" variant="outline" onClick={() => handleReprint(memo)} disabled={printingId === memo._id}>
+                          {printingId === memo._id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
+                          Print copy
+                        </Button>
+                        <Button asChild size="icon" variant="outline" title={`Edit cash memo ${memo.drNo}`} aria-label={`Edit cash memo ${memo.drNo}`}>
+                          <Link href={`/cash-memo?edit=${encodeURIComponent(memo._id)}`}>
+                            <Pencil className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

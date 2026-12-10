@@ -40,6 +40,7 @@ const initialForm = {
 export default function CashMemoPage() {
   const router = useRouter();
   const [form, setForm] = useState(initialForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [waPhone, setWaPhone] = useState("");
   const [sendingWa, setSendingWa] = useState(false);
@@ -79,12 +80,47 @@ export default function CashMemoPage() {
 
   useEffect(() => {
     (async () => {
+      const memoId = new URLSearchParams(window.location.search).get("edit");
+      if (memoId) {
+        setSaving(true);
+        try {
+          const { data } = await api.get(`/cash-memo/${memoId}`);
+          const memo = data.data;
+          if (!data.success || !memo) throw new Error("Cash memo not found");
+          setEditingId(memoId);
+          setForm({
+            drNo: memo.drNo || "",
+            grNo: memo.grNo || "",
+            date: memo.date ? new Date(memo.date).toISOString().split("T")[0] : today(),
+            receivedOn: memo.receivedOn || "",
+            from: memo.from || "",
+            consignee: memo.consignee || "",
+            through: memo.through || "",
+            freight: String(memo.freight ?? ""),
+            freightPaise: String(memo.freightPaise ?? ""),
+            labour: String(memo.labour ?? ""),
+            labourPaise: String(memo.labourPaise ?? ""),
+            stationery: String(memo.stationery ?? "5"),
+            stationeryPaise: String(memo.stationeryPaise ?? ""),
+            commission: String(memo.commission ?? ""),
+            commissionPaise: String(memo.commissionPaise ?? ""),
+            aoc: String(memo.aoc ?? "5"),
+            aocPaise: String(memo.aocPaise ?? ""),
+          });
+        } catch (err: any) {
+          toast.error(err?.response?.data?.message || err.message || "Failed to load cash memo");
+        } finally {
+          setSaving(false);
+        }
+        return;
+      }
       const next = await getNextDrNo();
       setForm((prev) => ({ ...prev, drNo: next }));
     })();
   }, []);
 
   useEffect(() => {
+    if (editingId) return;
     if (!form.grNo.trim()) { setGrNoExists(null); return; }
     const timer = setTimeout(async () => {
       setFetchingGr(true);
@@ -116,9 +152,10 @@ export default function CashMemoPage() {
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [form.grNo]);
+  }, [form.grNo, editingId]);
 
   useEffect(() => {
+    if (editingId) return;
     if (!form.receivedOn?.trim()) return;
     const timer = setTimeout(async () => {
       setFetchingSno(true);
@@ -142,18 +179,18 @@ export default function CashMemoPage() {
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [form.receivedOn]);
+  }, [form.receivedOn, editingId]);
 
   const handleSave = async () => {
     if (!form.drNo.trim()) { toast.error("D.R. No. is required"); return false; }
     if (!form.date) { toast.error("Date is required"); return false; }
-    if (grNoExists) {
+    if (grNoExists && !editingId) {
       toast.error(`Cash memo (${grNoExists}) already exists for G.R. No ${form.grNo.trim()}. No new cash memo can be created for the same G.R. No.`);
       return false;
     }
     setSaving(true);
     try {
-      await api.post("/cash-memo", {
+      const payload = {
         ...form,
         freight: parseFloat(form.freight) || 0,
         freightPaise: parseFloat(form.freightPaise) || 0,
@@ -166,8 +203,14 @@ export default function CashMemoPage() {
         aoc: parseFloat(form.aoc) || 0,
         aocPaise: parseFloat(form.aocPaise) || 0,
         totalAmount: parseFloat(totalRs),
-      });
-      toast.success("Cash memo saved successfully!");
+      };
+      if (editingId) {
+        await api.put(`/cash-memo/${editingId}`, payload);
+        toast.success("Cash memo updated successfully!");
+      } else {
+        await api.post("/cash-memo", payload);
+        toast.success("Cash memo saved successfully!");
+      }
 
       // Update entry's delivery info
       if (form.grNo.trim()) {
@@ -195,8 +238,12 @@ export default function CashMemoPage() {
         }
       }
 
-      const next = await getNextDrNo();
-      setForm({ ...initialForm, drNo: next, date: today() });
+      if (editingId) {
+        router.back();
+      } else {
+        const next = await getNextDrNo();
+        setForm({ ...initialForm, drNo: next, date: today() });
+      }
       return true;
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "Failed to save cash memo");
@@ -331,7 +378,7 @@ export default function CashMemoPage() {
               disabled={saving}
               className="h-9 px-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-2 transition-all"
             >
-              {saving ? <><Save className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="h-4 w-4" /> Save</>}
+              {saving ? <><Save className="h-4 w-4 animate-spin" /> {editingId ? "Updating…" : "Saving…"}</> : <><Save className="h-4 w-4" /> {editingId ? "Update Memo" : "Save"}</>}
             </Button>
             <Button
               size="sm"
