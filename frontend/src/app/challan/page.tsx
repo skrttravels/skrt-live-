@@ -406,7 +406,7 @@ export default function ChallanPage() {
     const pw = window.open("", "_blank");
     if (!pw) return;
     const pdfHtml = html.replace("</body>", `<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
-<script>window.onload=function(){html2pdf().set({margin:10,filename:'challan.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,letterRendering:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.body).save();};<\/script></body>`);
+<script>window.onload=function(){html2pdf().set({margin:0,filename:'challan.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,letterRendering:true},jsPDF:{unit:'mm',format:[210,240],orientation:'portrait'}}).from(document.querySelector('.challan')).save();};<\/script></body>`);
     pw.document.write(pdfHtml);
     pw.document.close();
   };
@@ -416,7 +416,7 @@ export default function ChallanPage() {
     setSendingWa(true);
     try {
       const html = await buildChallanHtml();
-      await generateAndSendPDF(waPhone, html, `challan-${challanNo}.pdf`, "portrait");
+      await generateAndSendPDF(waPhone, html, `challan-${challanNo}.pdf`, "portrait", [210, 240]);
     } catch {
       // handled by generateAndSendPDF
     } finally {

@@ -379,6 +379,7 @@ export function CreateShipmentDialog({
     const stCh = numericValue(formData.stationaryCharge);
     const misc = numericValue(formData.miscellaneousCharge);
     const total = totalPayable;
+    const paymentMode = formData.paymentMode === 'ToPay' ? 'To Pay' : formData.paymentMode || '—';
 
     return `
     <div class="receipt">
@@ -435,6 +436,7 @@ export function CreateShipmentDialog({
             Misc.
           </td>
           <td>
+            <strong>${paymentMode}</strong><br>
             Rs.${baseAmt}<br>
             Rs.${hamali}<br>
             Rs.${stCh}<br>
@@ -474,9 +476,10 @@ export function CreateShipmentDialog({
   <title>Receipt - ${formData.consignmentNumber}</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
-    body{background:#f3f3f3;padding:20px;}
-    .receipt{width:1000px;margin:0 auto 25px auto;background:#fff;border:2px solid #000;}
-    table{width:100%;border-collapse:collapse;}
+    body{background:#fff;padding:0;margin:0;}
+    .receipt{width:1000px;height:calc(240mm / 0.7 / 3);margin:0 auto;background:#fff;border:2px solid #000;}
+    .pdf-scale{transform:scale(0.7);transform-origin:top left;width:1000px;}
+    table{width:100%;height:100%;border-collapse:collapse;}
     td{border:1px solid #000;padding:6px;vertical-align:top;font-size:14px;}
     .company{text-align:center;font-size:28px;font-weight:bold;font-family:"Times New Roman",serif;margin-bottom:5px;}
     .sub{text-align:center;font-size:12px;line-height:1.5;}
@@ -486,10 +489,11 @@ export function CreateShipmentDialog({
     .terms{font-size:12px;line-height:1.6;}
     .sign{height:90px;text-align:center;vertical-align:bottom;padding-bottom:10px;}
     .charges td{height:32px;}
-    @media print{body{background:#fff;padding:0;}.receipt{margin-bottom:15px;}}
+    @page{size:210mm 240mm;margin:0;}
+    @media print{body{background:#fff;padding:0;margin:0;}.receipt{margin:0 auto;}}
   </style>
 </head>
-<body>${allReceipts}</body>
+<body><div class="pdf-scale">${allReceipts}</div></body>
 </html>`;
   };
 
@@ -524,7 +528,7 @@ export function CreateShipmentDialog({
           const pw = window.open("", "_blank");
           if (pw) {
             const html = buildPrintHtml().replace("</body>", `<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
-<script>window.onload=function(){html2pdf().set({margin:5,filename:'receipt-${formData.consignmentNumber}.pdf'}).from(document.body).save();};<\/script></body>`);
+<script>window.onload=function(){html2pdf().set({margin:0,filename:'receipt-${formData.consignmentNumber}.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:[210,240],orientation:'portrait'}}).from(document.querySelector('.pdf-scale')).save();};<\/script></body>`);
             pw.document.write(html);
             pw.document.close();
           }

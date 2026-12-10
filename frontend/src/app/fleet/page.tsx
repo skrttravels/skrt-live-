@@ -609,6 +609,7 @@ export default function FleetPage() {
         <table className="w-full border-collapse text-xs">
           <thead>
             <tr className="bg-slate-900/80">
+              <th className="border border-slate-700 p-2 text-[#2388ff] font-bold"></th>
               <th className="border border-slate-700 p-2 text-[#2388ff] font-bold">No.</th>
               <th className="border border-slate-700 p-2 text-[#2388ff] font-bold">Date</th>
               <th className="border border-slate-700 p-2 text-[#2388ff] font-bold">Challan No</th>
@@ -622,7 +623,6 @@ export default function FleetPage() {
               <th className="border border-slate-700 p-2 text-[#2388ff] font-bold">Consignee</th>
               <th className="border border-slate-700 p-2 text-[#2388ff] font-bold">Total</th>
               <th className="border border-slate-700 p-2 text-[#2388ff] font-bold">Wt</th>
-              <th className="border border-slate-700 p-2 text-[#2388ff] font-bold w-8"></th>
             </tr>
           </thead>
           <tbody>
@@ -1415,7 +1415,7 @@ export default function FleetPage() {
                     BALANCE_FREIGHT: r(c.balanceFreight),
                     CHARGES_NOTE: r(c.note),
                   });
-                  await generateAndSendPDF(waPhone, html, `challan-${previewData.challanNo || "doc"}.pdf`, "portrait");
+                  await generateAndSendPDF(waPhone, html, `challan-${previewData.challanNo || "doc"}.pdf`, "portrait", [210, 240]);
                 } catch {}
                 setSendingWa(false);
               }}

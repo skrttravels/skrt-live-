@@ -11,7 +11,8 @@ export function formatPhone(phone: string): string {
 export async function htmlToPDFBase64(
   html: string,
   filename: string = "document.pdf",
-  orientation: "portrait" | "landscape" = "portrait"
+  orientation: "portrait" | "landscape" = "portrait",
+  pageFormat: "a4" | [number, number] = "a4"
 ): Promise<string> {
   const hasDoctype = /^\s*<!DOCTYPE/i.test(html) || /<html[\s>]/i.test(html);
 
@@ -22,7 +23,7 @@ export async function htmlToPDFBase64(
   function go(){
     if(typeof html2pdf==='undefined'){setTimeout(go,200);return;}
     html2pdf()
-      .set({margin:10,filename:'${filename}',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,letterRendering:true},jsPDF:{unit:'mm',format:'a4',orientation:'${orientation}'}})
+      .set({margin:${Array.isArray(pageFormat) ? 0 : 10},filename:'${filename}',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,letterRendering:true},jsPDF:{unit:'mm',format:${JSON.stringify(pageFormat)},orientation:'${orientation}'}})
       .from(document.querySelector('.pdf-scale') || document.body)
       .outputPdf('dataurlstring')
       .then(function(d){window.__pdfResult=d;})
@@ -83,11 +84,11 @@ export async function htmlToPDFBase64(
   try {
     const worker = html2pdf()
       .set({
-        margin: 5,
+        margin: Array.isArray(pageFormat) ? 0 : 5,
         filename,
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: { scale: 2, letterRendering: true, useCORS: true },
-        jsPDF: { unit: "mm", format: "a4", orientation },
+        jsPDF: { unit: "mm", format: pageFormat, orientation },
       })
       .from(container);
 
@@ -129,12 +130,13 @@ export async function generateAndSendPDF(
   phone: string,
   html: string,
   filename: string,
-  orientation: "portrait" | "landscape" = "portrait"
+  orientation: "portrait" | "landscape" = "portrait",
+  pageFormat: "a4" | [number, number] = "a4"
 ): Promise<void> {
   const TOAST_ID = "whatsapp-progress";
   toast.loading("Generating PDF...", { id: TOAST_ID });
   try {
-    const pdfBase64 = await htmlToPDFBase64(html, filename, orientation);
+    const pdfBase64 = await htmlToPDFBase64(html, filename, orientation, pageFormat);
     toast.loading("Sending via WhatsApp...", { id: TOAST_ID });
     await sendViaWhatsApp(phone, pdfBase64, filename);
     toast.success("PDF sent successfully!", { id: TOAST_ID });

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Challan</title>
 <style>
-    body { font-family: Arial, sans-serif; margin:0; padding:20px; }
-    .challan { border: 2px solid #000; width: 650px; padding: 5mm; margin: 10mm auto; position: relative; background:white; font-size: 12px; box-sizing:border-box; }
+    body { font-family: Arial, sans-serif; margin:0; padding:0; }
+    .challan { border: 2px solid #000; width:210mm; height:240mm; padding: 5mm; margin: 0 auto; position: relative; background:white; font-size: 12px; box-sizing:border-box; display:flex; flex-direction:column; }
     .header-top { display: flex; justify-content: space-between; align-items: start; width: 100%; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 8px; }
     .jurisdiction { text-align: center; font-size: 11px; font-weight: bold; color: #000080; margin-bottom: 5px; }
     .title { text-align: center; font-size: 22px; font-weight: bold; color: #000080; }
@@ -16,7 +16,7 @@
     .field-label { font-weight: bold; white-space: nowrap; margin-right: 6px; }
     .field-value { border-bottom: 1px solid black; flex: 1; padding: 2px 4px; }
     .notice { font-size: 11px; padding: 6px; border-left: 3px solid #000080; margin-bottom: 15px; font-style: italic; }
-    table { width: 100%; border-collapse: collapse; }
+    table { width: 100%; border-collapse: collapse; flex:1 0 auto; }
     th, td { border: 1px solid black; padding: 6px; font-size: 10px; }
     th { background: #f0f0f0; font-weight: bold; text-align: center; text-transform: uppercase; }
     .totals-box { display: flex; justify-content: space-between; border: 2px solid #333; padding: 12px; margin: 15px 0; }
@@ -24,7 +24,7 @@
     .totals-item .num { font-size: 22px; font-weight: bold; color: #8b0000; }
     .footer-row { display: flex; justify-content: space-between; align-items: end; margin-top: 20px; font-size: 12px; }
     .signature-line { border-top: 1px solid black; padding-top: 4px; text-align: center; }
-    @page { size: A4 portrait; margin: 8mm; }
+    @page { size: 210mm 240mm; margin: 0; }
     @media print {
       body { margin: 0; padding: 0; background: #fff; }
       .challan { margin: 0 auto; border: 2px solid #000; }

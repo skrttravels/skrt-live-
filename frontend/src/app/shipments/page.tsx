@@ -99,6 +99,7 @@ function buildReceiptHtml(shipment: any): string {
   const stCh = 10;
   const misc = shipment.miscellaneousCharge || 0;
   const total = shipment.totalPayable || 0;
+  const paymentMode = shipment.paymentMode === 'ToPay' ? 'To Pay' : shipment.paymentMode || '—';
   const consignor = shipment.consignor || {};
   const consignee = shipment.consignee || {};
 
@@ -158,6 +159,7 @@ function buildReceiptHtml(shipment: any): string {
             Misc.
           </td>
           <td>
+            <strong>${paymentMode}</strong><br>
             Rs.${baseAmt}<br>
             Rs.${cartags}<br>
             Rs.${hamali}<br>
@@ -197,8 +199,8 @@ function buildReceiptHtml(shipment: any): string {
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
     body{background:#fff;padding:0;margin:0;}
-    .receipt{width:1000px;margin:0 auto 12px auto;background:#fff;border:2px solid #000;}
-    table{width:100%;border-collapse:collapse;}
+    .receipt{width:1000px;height:calc(240mm / 0.7 / 3);margin:0 auto;background:#fff;border:2px solid #000;}
+    table{width:100%;height:100%;border-collapse:collapse;}
     td{border:1px solid #000;padding:6px;vertical-align:top;font-size:14px;}
     .company{text-align:center;font-size:28px;font-weight:bold;font-family:"Times New Roman",serif;margin-bottom:5px;}
     .sub{text-align:center;font-size:12px;line-height:1.5;}
@@ -208,9 +210,10 @@ function buildReceiptHtml(shipment: any): string {
     .terms{font-size:12px;line-height:1.6;}
     .sign{height:90px;text-align:center;vertical-align:bottom;padding-bottom:10px;}
     .charges td{height:32px;}
-    @page{size:A4 portrait;margin:5mm;}
-    @media print{body{background:#fff;padding:0;margin:0;}.receipt{margin:0 auto 2px auto;}.receipt:last-child{page-break-after:avoid;break-after:avoid;}}
-    @media not print{body{padding:0;margin:0;}.pdf-scale{transform:scale(0.7);transform-origin:top left;width:1000px;}.receipt{margin:0 auto 4px auto;}}
+    .pdf-scale{transform:scale(0.7);transform-origin:top left;width:1000px;}
+    @page{size:210mm 240mm;margin:0;}
+    @media print{body{background:#fff;padding:0;margin:0;}.receipt{margin:0 auto;}.receipt:last-child{page-break-after:avoid;break-after:avoid;}}
+    @media not print{body{padding:0;margin:0;}}
   </style>
 </head>
 <body><div class="pdf-scale">${allReceipts}</div></body>
@@ -348,7 +351,7 @@ export default function ShipmentsPage() {
       const phone = prompt("Enter client WhatsApp number (with or without country code):");
       if (!phone) { setSendingWhatsApp(null); return; }
       const html = buildReceiptHtml(shipment);
-      await generateAndSendPDF(phone, html, `receipt-${shipment.consignmentNumber || shipment.shipmentId || shipment._id}.pdf`, "portrait");
+      await generateAndSendPDF(phone, html, `receipt-${shipment.consignmentNumber || shipment.shipmentId || shipment._id}.pdf`, "portrait", [210, 240]);
     } catch {
       // error already handled by generateAndSendPDF
     } finally {
