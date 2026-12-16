@@ -29,9 +29,18 @@ export function AutocompleteInput({
   const [activeIndex, setActiveIndex] = useState(-1);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const selectedSuggestionRef = useRef<string | null>(null);
 
   useEffect(() => {
     const q = value.trim();
+    if (selectedSuggestionRef.current === q) {
+      selectedSuggestionRef.current = null;
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    selectedSuggestionRef.current = null;
+
     if (q.length < 1) {
       setSuggestions([]);
       setOpen(false);
@@ -76,6 +85,7 @@ export function AutocompleteInput({
 
   const handleSelect = useCallback(
     (item: string) => {
+      selectedSuggestionRef.current = item.trim();
       onSelect(item);
       onChange(item);
       setOpen(false);
@@ -89,6 +99,10 @@ export function AutocompleteInput({
       if (!open || suggestions.length === 0) return;
 
       switch (e.key) {
+        case "Tab":
+          setOpen(false);
+          setActiveIndex(-1);
+          break;
         case "ArrowDown":
           e.preventDefault();
           setActiveIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : 0));
@@ -148,6 +162,7 @@ export function AutocompleteInput({
           {suggestions.map((s, i) => (
             <button
               type="button"
+              tabIndex={-1}
               key={`${s}-${i}`}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleSelect(s)}

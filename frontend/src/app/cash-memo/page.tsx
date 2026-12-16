@@ -20,6 +20,7 @@ const today = () => {
 const initialForm = {
   drNo: "",
   grNo: "",
+  noOfPackages: "",
   date: today(),
   receivedOn: "",
   from: "",
@@ -91,6 +92,7 @@ export default function CashMemoPage() {
           setForm({
             drNo: memo.drNo || "",
             grNo: memo.grNo || "",
+            noOfPackages: memo.noOfPackages || "",
             date: memo.date ? new Date(memo.date).toISOString().split("T")[0] : today(),
             receivedOn: memo.receivedOn || "",
             from: memo.from || "",
@@ -121,6 +123,7 @@ export default function CashMemoPage() {
 
   useEffect(() => {
     if (editingId) return;
+    setForm((prev) => prev.noOfPackages ? { ...prev, noOfPackages: "" } : prev);
     if (!form.grNo.trim()) { setGrNoExists(null); return; }
     const timer = setTimeout(async () => {
       setFetchingGr(true);
@@ -131,6 +134,7 @@ export default function CashMemoPage() {
           setForm(prev => ({
             ...prev,
             from: e.from || prev.from,
+            noOfPackages: e.noOfPackages || "",
             receivedOn: e.sno,
             consignee: e.consignee || prev.consignee,
             freight: e.freight || prev.freight,
@@ -156,6 +160,7 @@ export default function CashMemoPage() {
 
   useEffect(() => {
     if (editingId) return;
+    setForm((prev) => prev.noOfPackages ? { ...prev, noOfPackages: "" } : prev);
     if (!form.receivedOn?.trim()) return;
     const timer = setTimeout(async () => {
       setFetchingSno(true);
@@ -166,6 +171,7 @@ export default function CashMemoPage() {
           setForm(prev => ({
             ...prev,
             grNo: e.grNo || prev.grNo,
+            noOfPackages: e.noOfPackages || "",
             from: e.from || prev.from,
             consignee: e.consignee || prev.consignee,
             freight: e.freight || prev.freight,
@@ -296,7 +302,7 @@ export default function CashMemoPage() {
     const pw = window.open("", "_blank");
     if (!pw) return;
     const pdfHtml = html.replace("</body>", `<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
-<script>window.onload=function(){html2pdf().set({margin:10,filename:'cash-memo.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,letterRendering:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.body).save();};<\/script></body>`);
+<script>window.onload=function(){html2pdf().set({margin:8,filename:'cash-memo.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,letterRendering:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['avoid-all','css','legacy']}}).from(document.querySelector('.page')).save();};<\/script></body>`);
     pw.document.write(pdfHtml);
     pw.document.close();
   };
@@ -488,6 +494,15 @@ export default function CashMemoPage() {
                       />
                     </div>
                   ))}
+                  <div className="flex items-end gap-2">
+                    <Label htmlFor="cash-memo-packages" className="text-sm font-bold text-[#2388ff] whitespace-nowrap min-w-[90px]">No. of packages</Label>
+                    <Input
+                      id="cash-memo-packages"
+                      value={form.noOfPackages}
+                      readOnly
+                      className="flex-1 min-w-0 h-8 border-0 border-b border-blue-800 rounded-none bg-transparent px-1 text-sm text-white shadow-none focus-visible:ring-0"
+                    />
+                  </div>
 
                 </div>
 

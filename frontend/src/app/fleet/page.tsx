@@ -17,7 +17,7 @@ import {
   Eye,
   Printer,
   ArrowLeft,
-  Trash2
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import api from "@/lib/api";
@@ -518,7 +518,7 @@ export default function FleetPage() {
         ];
       });
     } else if (activeModule === "entry") {
-      headers = ["Date", "Page No", "Challan No", "Vehicle", "Driver", "S.No", "From", "To", "G.R. No", "Consignor", "Consignee", "No of Packages", "Contents", "Freight", "Delivery Receipt No", "Date of Delivery", "Status"];
+      headers = ["Date", "Page No", "Challan No", "Vehicle", "Driver", "S.No", "From", "To", "G.R. No", "Consignor", "Consignee", "No of Packages", "Pvt Mark", "Contents", "Freight", "Delivery Receipt No", "Date of Delivery", "Status"];
       const flat = filteredRegs.flatMap((reg: any) =>
         (reg.entries || []).map((e: any) => flattenRow(reg, e))
       );
@@ -535,6 +535,7 @@ export default function FleetPage() {
         r.consignor || "",
         r.consignee || "",
         r.noOfPackages || "",
+        r.pvtMark || "",
         r.contents || "",
         r.freight || "",
         r.deliveryReceiptNo || "",
@@ -1039,6 +1040,7 @@ export default function FleetPage() {
               <div className="truncate"><span className="text-slate-500">Consignor: </span><span className="text-white">{row.consignor || "—"}</span></div>
               <div className="truncate"><span className="text-slate-500">Consignee: </span><span className="text-white">{row.consignee || "—"}</span></div>
               <div><span className="text-slate-500">Pkg: </span><span className="text-white">{row.noOfPackages || "—"}</span></div>
+              <div className="truncate"><span className="text-slate-500">Pvt Mark: </span><span className="text-white">{row.pvtMark || "—"}</span></div>
               <div className="truncate"><span className="text-slate-500">Contents: </span><span className="text-white">{row.contents || "—"}</span></div>
               <div><span className="text-slate-500">Freight: </span><span className="text-white">{row.freight || "—"}</span></div>
               <div><span className="text-slate-500">Receipt No: </span><span className="text-white">{row.deliveryReceiptNo || "—"}</span></div>
@@ -1070,6 +1072,7 @@ export default function FleetPage() {
                 <th className="border border-slate-700 p-2 text-[#2388ff] font-bold max-w-[30px] truncate" title="Consignor">Consignor</th>
                 <th className="border border-slate-700 p-2 text-[#2388ff] font-bold max-w-[30px] truncate" title="Consignee">Consignee</th>
                 <th className="border border-slate-700 p-2 text-[#2388ff] font-bold max-w-[15px]">Pkg</th>
+                <th className="border border-slate-700 p-2 text-[#2388ff] font-bold max-w-[25px] truncate" title="Pvt Mark">Pvt Mark</th>
                 <th className="border border-slate-700 p-2 text-[#2388ff] font-bold max-w-[25px] truncate" title="Contents">Contents</th>
                 <th className="border border-slate-700 p-2 text-[#2388ff] font-bold max-w-[30px]">Freight</th>
                 <th className="border border-slate-700 p-2 text-[#2388ff] font-bold max-w-[30px] truncate" title="Receipt No">Receipt No</th>
@@ -1104,6 +1107,7 @@ export default function FleetPage() {
                   <td className="border border-slate-700 p-2 text-center text-white max-w-[35px] truncate" title={row.consignor}>{row.consignor || "—"}</td>
                   <td className="border border-slate-700 p-2 text-center text-white max-w-[35px] truncate" title={row.consignee}>{row.consignee || "—"}</td>
                   <td className="border border-slate-700 p-2 text-center text-white max-w-[15px]">{row.noOfPackages || "—"}</td>
+                  <td className="border border-slate-700 p-2 text-center text-white max-w-[25px] truncate" title={row.pvtMark}>{row.pvtMark || "—"}</td>
                   <td className="border border-slate-700 p-2 text-center text-white max-w-[35px] truncate" title={row.contents}>{row.contents || "—"}</td>
                   <td className="border border-slate-700 p-2 text-right text-white max-w-[20px]">{row.freight || "—"}</td>
                   <td className="border border-slate-700 p-2 text-center text-white max-w-[25px] truncate" title={row.deliveryReceiptNo}>{row.deliveryReceiptNo || "—"}</td>
@@ -1804,6 +1808,7 @@ export default function FleetPage() {
                   <th className="p-2 border border-slate-800">Consignor</th>
                   <th className="p-2 border border-slate-800">Consignee</th>
                   <th className="p-2 border border-slate-800 text-center">Pkgs</th>
+                  <th className="p-2 border border-slate-800">Pvt Mark</th>
                   <th className="p-2 border border-slate-800">Contents</th>
                   <th className="p-2 border border-slate-800 text-right">Freight</th>
                   <th className="p-2 border border-slate-800 text-center">Receipt No</th>
@@ -1821,6 +1826,7 @@ export default function FleetPage() {
                     <td className="p-2 border border-slate-800 text-white max-w-[80px] truncate" title={e.consignor}>{e.consignor || "—"}</td>
                     <td className="p-2 border border-slate-800 text-white max-w-[80px] truncate" title={e.consignee}>{e.consignee || "—"}</td>
                     <td className="p-2 border border-slate-800 text-center text-white">{e.noOfPackages || "—"}</td>
+                    <td className="p-2 border border-slate-800 text-white">{e.pvtMark || "—"}</td>
                     <td className="p-2 border border-slate-800 text-white" title={e.contents}>{e.contents || "—"}</td>
                     <td className="p-2 border border-slate-800 text-right text-white font-mono">₹ {e.freight || "0"}</td>
                     <td className="p-2 border border-slate-800 text-center text-white font-mono">{e.deliveryReceiptNo || "—"}</td>
@@ -1857,7 +1863,7 @@ export default function FleetPage() {
                   const template = await fetchTemplate("delivery_register");
                   const entries = previewData.entries || [];
                   const tableRows = entries.map((e: any, idx: number) =>
-                    `<tr><td class="text-center">${e.sno || idx + 1}</td><td>${e.from || ""}</td><td>${e.to || ""}</td><td>${e.grNo || ""}</td><td>${e.consignor || ""}</td><td>${e.consignee || ""}</td><td class="text-center">${e.noOfPackages || ""}</td><td>${e.contents || ""}</td><td class="text-right">${e.freight || ""}</td><td>${e.deliveryReceiptNo || ""}</td><td>${e.dateOfDelivery || ""}</td></tr>`
+                    `<tr><td class="text-center">${e.sno || idx + 1}</td><td>${e.from || ""}</td><td>${e.to || ""}</td><td>${e.grNo || ""}</td><td>${e.consignor || ""}</td><td>${e.consignee || ""}</td><td class="text-center">${e.noOfPackages || ""}</td><td>${e.pvtMark || ""}</td><td>${e.contents || ""}</td><td class="text-right">${e.freight || ""}</td><td>${e.deliveryReceiptNo || ""}</td><td>${e.dateOfDelivery || ""}</td></tr>`
                   ).join("");
                   const html = fillTemplate(template, {
                     CHALLAN_NO: previewData.challanNo || "—",
@@ -2427,6 +2433,7 @@ export default function FleetPage() {
           <td>${e.consignor || ""}</td>
           <td>${e.consignee || ""}</td>
           <td style="text-align:center;">${e.noOfPackages || ""}</td>
+          <td>${e.pvtMark || ""}</td>
           <td>${e.contents || ""}</td>
           <td style="text-align:right;">${e.freight || "0"}</td>
           <td>${e.deliveryReceiptNo || ""}</td>
@@ -2459,6 +2466,7 @@ export default function FleetPage() {
                 <th style="padding:4px;">Consignor</th>
                 <th style="padding:4px;">Consignee</th>
                 <th style="padding:4px;">Pkgs</th>
+                <th style="padding:4px;">Pvt Mark</th>
                 <th style="padding:4px;">Contents</th>
                 <th style="padding:4px; text-align:right;">Freight</th>
                 <th style="padding:4px;">Receipt No</th>

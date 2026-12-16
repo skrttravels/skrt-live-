@@ -8,6 +8,7 @@ const entryRowSchema = new mongoose.Schema({
   consignor: { type: String, default: "" },
   consignee: { type: String, default: "" },
   noOfPackages: { type: String, default: "" },
+  pvtMark: { type: String, default: "" },
   contents: { type: String, default: "" },
   freight: { type: String, default: "" },
   deliveryReceiptNo: { type: String, default: "" },

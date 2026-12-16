@@ -22,6 +22,7 @@ type CashMemo = {
   _id: string;
   drNo: string;
   grNo?: string;
+  noOfPackages?: string;
   date?: string;
   receivedOn?: string;
   from?: string;
@@ -48,6 +49,7 @@ const formatDate = (value?: string) => {
 
 const amountPart = (value?: number) => (value ? String(value) : "");
 const paisePart = (value?: number) => (value ? String(value).padStart(2, "0") : "");
+const normalizeEntryKey = (value?: string) => String(value || "").trim().toUpperCase();
 
 export default function CashMemosPage() {
   const [memos, setMemos] = useState<CashMemo[]>([]);
@@ -59,7 +61,36 @@ export default function CashMemosPage() {
     setLoading(true);
     try {
       const { data } = await api.get("/cash-memo");
-      if (data.success) setMemos(data.data || []);
+      if (data.success) {
+        const fetchedMemos: CashMemo[] = data.data || [];
+        const packageCountsByGrNo = new Map<string, string>();
+        const packageCountsBySerialNo = new Map<string, string>();
+
+        try {
+          const { data: inventoryData } = await api.get("/entry/inventory", { params: { all: true } });
+          for (const entry of inventoryData.data || []) {
+            const packageCount = String(entry.noOfPackages ?? "").trim();
+            if (!packageCount) continue;
+
+            const grNo = normalizeEntryKey(entry.grNo);
+            const serialNo = normalizeEntryKey(entry.sno);
+            if (grNo && !packageCountsByGrNo.has(grNo)) packageCountsByGrNo.set(grNo, packageCount);
+            if (serialNo && !packageCountsBySerialNo.has(serialNo)) packageCountsBySerialNo.set(serialNo, packageCount);
+          }
+        } catch (error) {
+          console.error("Failed to load inventory package counts", error);
+          toast.error("Could not load package counts from inventory");
+        }
+
+        setMemos(fetchedMemos.map((memo) => ({
+          ...memo,
+          noOfPackages:
+            packageCountsByGrNo.get(normalizeEntryKey(memo.grNo)) ||
+            packageCountsBySerialNo.get(normalizeEntryKey(memo.receivedOn)) ||
+            memo.noOfPackages ||
+            ""
+        })));
+      }
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Failed to load cash memos");
     } finally {
@@ -166,6 +197,7 @@ export default function CashMemosPage() {
                 <TableRow>
                   <TableHead>D.R. No.</TableHead>
                   <TableHead>G.R. No.</TableHead>
+                  <TableHead>No. of Packages</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Consignee</TableHead>
                   <TableHead>From</TableHead>
@@ -175,13 +207,14 @@ export default function CashMemosPage() {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={7} className="py-12 text-center text-muted-foreground"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="py-12 text-center text-muted-foreground"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></TableCell></TableRow>
                 ) : filteredMemos.length === 0 ? (
-                  <TableRow><TableCell colSpan={7} className="py-12 text-center text-muted-foreground">{memos.length ? "No cash memos match your search." : "No cash memos have been created yet."}</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="py-12 text-center text-muted-foreground">{memos.length ? "No cash memos match your search." : "No cash memos have been created yet."}</TableCell></TableRow>
                 ) : filteredMemos.map((memo) => (
                   <TableRow key={memo._id}>
                     <TableCell className="font-mono font-semibold text-primary">{memo.drNo || "—"}</TableCell>
                     <TableCell className="font-mono">{memo.grNo || "—"}</TableCell>
+                    <TableCell>{memo.noOfPackages || "—"}</TableCell>
                     <TableCell className="whitespace-nowrap">{formatDate(memo.date)}</TableCell>
                     <TableCell className="max-w-[240px] truncate">{memo.consignee || "—"}</TableCell>
                     <TableCell>{memo.from || "—"}</TableCell>

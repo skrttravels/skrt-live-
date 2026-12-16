@@ -125,6 +125,7 @@ export function ViewEditEntryDialog({
         consignor: entry.consignor || "",
         consignee: entry.consignee || "",
         noOfPackages: entry.noOfPackages || "",
+        pvtMark: entry.pvtMark || "",
         contents: entry.contents || "",
         freight: entry.freight || "",
         deliveryReceiptNo: entry.deliveryReceiptNo || "",
@@ -159,6 +160,7 @@ export function ViewEditEntryDialog({
         consignor: entry.consignor || "",
         consignee: entry.consignee || "",
         noOfPackages: entry.noOfPackages || "",
+        pvtMark: entry.pvtMark || "",
         contents: entry.contents || "",
         freight: entry.freight || "",
         deliveryReceiptNo: entry.deliveryReceiptNo || "",
@@ -187,6 +189,7 @@ export function ViewEditEntryDialog({
         consignor: formData.consignor,
         consignee: formData.consignee,
         noOfPackages: formData.noOfPackages,
+        pvtMark: formData.pvtMark,
         contents: formData.contents,
         freight: formData.freight,
         deliveryReceiptNo: formData.deliveryReceiptNo,
@@ -243,6 +246,7 @@ export function ViewEditEntryDialog({
 
               <Section title="Cargo Details">
                 <DetailItem label="No. of Packages" value={entry.noOfPackages} />
+                <DetailItem label="Pvt Mark" value={entry.pvtMark} />
                 <DetailItem label="Contents" value={entry.contents} />
                 <DetailItem label="Freight" value={entry.freight} />
               </Section>
@@ -284,6 +288,7 @@ export function ViewEditEntryDialog({
 
               <Section title="Cargo Details">
                 <EditField label="No. of Packages" value={formData.noOfPackages} field="noOfPackages" onChange={handleInputChange} />
+                <EditField label="Pvt Mark" value={formData.pvtMark} field="pvtMark" onChange={handleInputChange} />
                 <AutocompleteEditField label="Contents" value={formData.contents} field="contents" onChange={handleInputChange} fetchSuggestions={fetchCargo} />
                 <EditField label="Freight" value={formData.freight} field="freight" onChange={handleInputChange} />
               </Section>

@@ -6,7 +6,7 @@
 <style>
     @page { size: A4 portrait; margin: 8mm; }
     body { font-family: Arial, sans-serif; margin:0; padding:10px; background:#f3f4f6; }
-    .page { border: 2px solid #000; width: 100%; max-width: 700px; padding: 15px; margin: 10px auto; position: relative; background:white; box-sizing:border-box; }
+    .page { border: 2px solid #000; width: 100%; max-width: 700px; padding: 15px; margin: 10px auto; position: relative; background:white; box-sizing:border-box; break-inside: avoid; page-break-inside: avoid; }
     .header-top { display: flex; justify-content: space-between; align-items: center; }
     .dr-no { font-size: 18px; font-weight: bold; color: #333; }
     .contact { font-size: 14px; font-weight: bold; }
@@ -21,7 +21,15 @@
     .table-container th { border-bottom: 1px solid black; font-size: 16px; text-align: center; }
     .table-container tr { height: 28px; }
     .signature { text-align: right; margin-top: 30px; font-weight: bold; }
-    @media print { body { background: #fff; padding: 0; } .page { max-width: 100%; margin: 0; border: none; } }
+    @media print {
+        html, body { width: 100%; margin: 0; padding: 0; }
+        body { background: #fff; }
+        .page { width: 100%; max-width: 100%; margin: 0 auto; padding: 10px; border: 1px solid #000; break-inside: avoid; page-break-inside: avoid; }
+        .form-line { margin-bottom: 7px; }
+        .table-container { margin-top: 12px; }
+        .table-container th, .table-container td { padding: 4px; }
+        .signature { margin-top: 18px; }
+    }
 </style>
 </head>
 <body>

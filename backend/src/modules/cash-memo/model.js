@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const cashMemoSchema = new mongoose.Schema({
   drNo: { type: String, required: true, trim: true },
   grNo: { type: String, default: '', trim: true },
+  noOfPackages: { type: String, default: '' },
   date: { type: Date, required: true },
   receivedOn: { type: String, default: '', trim: true },
   from: { type: String, default: '', trim: true },

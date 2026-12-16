@@ -34,6 +34,7 @@ type EntryRow = {
   consignor: string;
   consignee: string;
   noOfPackages: string;
+  pvtMark: string;
   contents: string;
   freight: string;
   deliveryReceiptNo: string;
@@ -44,7 +45,7 @@ let _rowId = 1;
 const uid = () => _rowId++;
 
 const emptyRow = (sno?: string): EntryRow => ({
-  id: uid(), sno: sno || "", from: "", to: "", grNo: "", consignor: "", consignee: "", noOfPackages: "", contents: "", freight: "", deliveryReceiptNo: "", dateOfDelivery: ""
+  id: uid(), sno: sno || "", from: "", to: "", grNo: "", consignor: "", consignee: "", noOfPackages: "", pvtMark: "", contents: "", freight: "", deliveryReceiptNo: "", dateOfDelivery: ""
 });
 
 export default function EntryRegisterPage() {
@@ -73,7 +74,6 @@ export default function EntryRegisterPage() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [initialMaxSno, setInitialMaxSno] = useState<number | null>(null);
-  const [dupGrNos, setDupGrNos] = useState<Set<string>>(new Set());
 
   const fetchBranches = useCallback(async (q: string): Promise<string[]> => {
     try { const { data } = await api.get(`/suggestions/branches?q=${encodeURIComponent(q)}`); return data.data || []; } catch { return []; }
@@ -183,42 +183,11 @@ export default function EntryRegisterPage() {
 
   const updateRow = (index: number, field: keyof EntryRow, value: string) => {
     const newRows = [...rows];
-    if (field === 'grNo') {
-      setDupGrNos((prev) => {
-        const next = new Set(prev);
-        next.delete(newRows[index].grNo.trim().toUpperCase());
-        next.delete(value.trim().toUpperCase());
-        return next;
-      });
-    }
     newRows[index] = { ...newRows[index], [field]: value };
     if (field === 'sno') {
       setRows(autoFillSnoFrom(index, newRows));
     } else {
       setRows(newRows);
-    }
-  };
-
-  const checkGrNo = async (grNo: string) => {
-    const n = grNo.trim().toUpperCase();
-    setDupGrNos((prev) => {
-      const next = new Set(prev);
-      next.delete(n);
-      return next;
-    });
-    if (!n) return;
-    const inSheet = rows.filter((r) => r.grNo.trim().toUpperCase() === n).length > 1;
-    if (inSheet) {
-      setDupGrNos((prev) => new Set(prev).add(n));
-      return;
-    }
-    try {
-      const res = await api.get(`/entry/grno/${encodeURIComponent(grNo)}`);
-      if (res.data.success && res.data.data && String(res.data.data.registerId) !== String(registerId)) {
-        setDupGrNos((prev) => new Set(prev).add(n));
-      }
-    } catch {
-      // 404 = not found, not a duplicate
     }
   };
 
@@ -245,7 +214,6 @@ export default function EntryRegisterPage() {
   const clearAll = async () => {
     if (confirm("Clear all entries? This will clear the table rows visually.")) {
       const maxSno = await getMaxSno();
-      setDupGrNos(new Set());
       setRows(Array.from({ length: 5 }, (_, i) => emptyRow(String(maxSno + i + 1))));
       setRegisterId(null);
       setPageNo("");
@@ -267,6 +235,7 @@ export default function EntryRegisterPage() {
         <td>${r.consignor}</td>
         <td>${r.consignee}</td>
         <td class="text-center">${r.noOfPackages}</td>
+        <td>${r.pvtMark}</td>
         <td>${r.contents}</td>
         <td class="text-right">${r.freight}</td>
         <td>${r.deliveryReceiptNo}</td>
@@ -312,6 +281,7 @@ export default function EntryRegisterPage() {
     consignor: row["CONSIGNOR"] || row["Consignor"] || "",
     consignee: row["CONSIGNEE"] || row["Consignee"] || "",
     noOfPackages: row["NO.OF.PACKAGES"] || row["NO OF PACKAGES"] || row["No. of Packages"] || row["NO_OF_PACKAGES"] || row["No. of Pkgs"] || "",
+    pvtMark: row["PVT MARK"] || row["Pvt Mark"] || row["PVT_MARK"] || row["Pvt. Mark"] || "",
     contents: row["CONTENTS"] || row["Contents"] || "",
     freight: row["FREIGHT"] || row["Freight"] || "",
     deliveryReceiptNo: row["DELIVERY RECEIPT NO"] || row["Delivery Receipt No"] || row["DELIVERY_RECEIPT_NO"] || row["Delivery Receipt"] || "",
@@ -463,17 +433,11 @@ export default function EntryRegisterPage() {
   };
 
   const handleSave = async () => {
-    const flagged = [...dupGrNos].filter((n) => rows.some((r) => r.grNo.trim().toUpperCase() === n));
-    if (flagged.length > 0) {
-      const labels = [...new Set(rows.filter((r) => flagged.includes(r.grNo.trim().toUpperCase())).map((r) => r.grNo))];
-      toast.error(`G.R. No "${labels.join('", "')}" already exists. Please fix before saving.`);
-      return;
-    }
     setSaving(true);
     try {
       const localEntries = rows
         .map(({ id, ...rest }) => rest)
-        .filter(e => e.from || e.to || e.grNo || e.consignor || e.consignee || e.noOfPackages || e.contents || e.freight || e.deliveryReceiptNo || e.dateOfDelivery);
+        .filter(e => e.from || e.to || e.grNo || e.consignor || e.consignee || e.noOfPackages || e.pvtMark || e.contents || e.freight || e.deliveryReceiptNo || e.dateOfDelivery);
 
       if (registerId) {
         const currentRes = await api.get(`/entry/${registerId}`);
@@ -505,7 +469,6 @@ export default function EntryRegisterPage() {
       const metadata = await getEntryMetadata();
       setPageNo(metadata.nextPageNo);
       const maxSno = metadata.maxSno;
-      setDupGrNos(new Set());
       setRows(Array.from({ length: 5 }, (_, i) => emptyRow(String(maxSno + i + 1))));
       toast.success("Ready for new entry.");
     } catch (err: any) {
@@ -522,17 +485,6 @@ export default function EntryRegisterPage() {
       String(val).toLowerCase().includes(lowerQ)
     );
   };
-
-  const previewGrDups = new Set<string>();
-  {
-    const seen = new Set();
-    for (const r of previewRows) {
-      const n = String(r.grNo || "").trim().toUpperCase();
-      if (!n) continue;
-      if (seen.has(n)) previewGrDups.add(n);
-      seen.add(n);
-    }
-  }
 
   return (
     <DashboardLayout>
@@ -664,11 +616,6 @@ export default function EntryRegisterPage() {
               {previewRows.length > 0 && (
                 <>
                   <p className="text-sm text-slate-400 mb-2">{previewRows.length} rows parsed</p>
-                  {previewGrDups.size > 0 && (
-                    <p className="text-xs text-rose-400 bg-rose-950/40 border border-rose-800 rounded px-3 py-2 mb-3">
-                      Duplicate G.R. No detected in file: {[...previewGrDups].join(", ")} - upload will be rejected.
-                    </p>
-                  )}
                   {(uploadPageNo || uploadChallanNo || uploadVehicleNo || uploadDriverName || uploadDateSearch) && (
                     <div className="flex flex-wrap gap-4 mb-3 p-3 bg-slate-900/50 border border-slate-700 rounded text-xs text-slate-300">
                       {uploadDateSearch && <span><strong className="text-[#2388ff]">Date:</strong> {uploadDateSearch}</span>}
@@ -689,6 +636,7 @@ export default function EntryRegisterPage() {
                           <th className="p-2 border-r border-slate-700">Consignor</th>
                           <th className="p-2 border-r border-slate-700">Consignee</th>
                           <th className="p-2 border-r border-slate-700">No. of Pkg</th>
+                          <th className="p-2 border-r border-slate-700">Pvt Mark</th>
                           <th className="p-2 border-r border-slate-700">Contents</th>
                           <th className="p-2 border-r border-slate-700">Freight</th>
                           <th className="p-2 border-r border-slate-700">Del. Receipt No</th>
@@ -701,10 +649,11 @@ export default function EntryRegisterPage() {
                             <td className="p-2 border border-slate-700 text-center text-slate-300">{row.sno || i + 1}</td>
                             <td className="p-2 border border-slate-700 text-white">{row.from}</td>
                             <td className="p-2 border border-slate-700 text-white">{row.to}</td>
-                            <td className={`p-2 border border-slate-700 ${previewGrDups.has(String(row.grNo || "").trim().toUpperCase()) ? "text-rose-400 font-bold" : "text-white"}`}>{row.grNo}</td>
+                            <td className="p-2 border border-slate-700 text-white">{row.grNo}</td>
                             <td className="p-2 border border-slate-700 text-white max-w-[100px] truncate">{row.consignor}</td>
                             <td className="p-2 border border-slate-700 text-white max-w-[100px] truncate">{row.consignee}</td>
                             <td className="p-2 border border-slate-700 text-white text-center">{row.noOfPackages}</td>
+                            <td className="p-2 border border-slate-700 text-white">{row.pvtMark}</td>
                             <td className="p-2 border border-slate-700 text-white max-w-[100px] truncate">{row.contents}</td>
                             <td className="p-2 border border-slate-700 text-white text-right">{row.freight}</td>
                             <td className="p-2 border border-slate-700 text-white">{row.deliveryReceiptNo}</td>
@@ -846,10 +795,11 @@ export default function EntryRegisterPage() {
                     <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Consignor</th>
                     <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Consignee</th>
                     <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[6%]">No. of<br />Packages</th>
-                    <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Contents</th>
+                    <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[8%]">Pvt Mark</th>
+                    <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[8%]">Contents</th>
                     <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[6%]">Freight</th>
-                    <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Delivery Receipt<br />No.</th>
-                    <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Date of Delivery</th>
+                    <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[9%]">Delivery Receipt<br />No.</th>
+                    <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[9%]">Date of Delivery</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -886,10 +836,7 @@ export default function EntryRegisterPage() {
                         />
                       </td>
                       <td className="border border-slate-700 p-0 relative">
-                        <input type="text" value={row.grNo} onChange={(e) => updateRow(idx, 'grNo', e.target.value)} onBlur={() => checkGrNo(row.grNo)} data-row={idx} data-col={3} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 3)} className={`w-full h-full p-1.5 bg-transparent border-0 outline-none focus:bg-[#2388ff]/10 ${dupGrNos.has(row.grNo.trim().toUpperCase()) ? "text-rose-400" : "text-white"}`} />
-                        {dupGrNos.has(row.grNo.trim().toUpperCase()) && (
-                          <span className="absolute top-full left-0 z-20 mt-0.5 bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded shadow-lg whitespace-nowrap">Already exists</span>
-                        )}
+                        <input type="text" value={row.grNo} onChange={(e) => updateRow(idx, 'grNo', e.target.value)} data-row={idx} data-col={3} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 3)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
                       </td>
                       <td className="border border-slate-700 p-0">
                         <TableCellAutocomplete
@@ -919,25 +866,28 @@ export default function EntryRegisterPage() {
                         <input type="text" value={row.noOfPackages} onChange={(e) => updateRow(idx, 'noOfPackages', e.target.value)} data-row={idx} data-col={6} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 6)} className="w-full h-full p-1.5 bg-transparent border-0 text-white text-center outline-none focus:bg-[#2388ff]/10" />
                       </td>
                       <td className="border border-slate-700 p-0">
+                        <input type="text" value={row.pvtMark} onChange={(e) => updateRow(idx, 'pvtMark', e.target.value)} data-row={idx} data-col={7} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 7)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
+                      </td>
+                      <td className="border border-slate-700 p-0">
                         <TableCellAutocomplete
                           value={row.contents}
                           onChange={(v) => updateRow(idx, 'contents', v)}
                           onSelect={(v) => updateRow(idx, 'contents', v)}
                           fetchSuggestions={fetchCargo}
-                          onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 7)}
+                          onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 8)}
                           data-row={idx}
-                          data-col={7}
+                          data-col={8}
                           className="w-full h-full p-1.5"
                         />
                       </td>
                       <td className="border border-slate-700 p-0">
-                        <input type="text" value={row.freight} onChange={(e) => updateRow(idx, 'freight', e.target.value)} data-row={idx} data-col={8} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 8)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
+                        <input type="text" value={row.freight} onChange={(e) => updateRow(idx, 'freight', e.target.value)} data-row={idx} data-col={9} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 9)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
                       </td>
                       <td className="border border-slate-700 p-0">
-                        <input type="text" value={row.deliveryReceiptNo} onChange={(e) => updateRow(idx, 'deliveryReceiptNo', e.target.value)} data-row={idx} data-col={9} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 9)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
+                        <input type="text" value={row.deliveryReceiptNo} onChange={(e) => updateRow(idx, 'deliveryReceiptNo', e.target.value)} data-row={idx} data-col={10} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 10)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
                       </td>
                       <td className="border border-slate-700 p-0 relative">
-                        <input type="text" value={row.dateOfDelivery} onChange={(e) => updateRow(idx, 'dateOfDelivery', e.target.value)} data-row={idx} data-col={10} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 10)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
+                        <input type="text" value={row.dateOfDelivery} onChange={(e) => updateRow(idx, 'dateOfDelivery', e.target.value)} data-row={idx} data-col={11} onKeyDown={(e) => handleEntryCellKeyDown(e, idx, 11)} className="w-full h-full p-1.5 bg-transparent border-0 text-white outline-none focus:bg-[#2388ff]/10" />
                         <button
                           onClick={() => deleteRow(idx)}
                           className="del-btn print-hide absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 border border-slate-700 rounded p-[2px]"

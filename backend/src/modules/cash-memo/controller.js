@@ -12,6 +12,71 @@ const getLocalDateString = (dateObj) => {
 };
 
 const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const normalizeGrNo = (value) => String(value || '').trim().toUpperCase();
+
+const attachInventoryPackageCounts = async (memos) => {
+  const grNos = [...new Set(memos.map((memo) => normalizeGrNo(memo.grNo)).filter(Boolean))];
+  const serialNos = [...new Set(memos.map((memo) => normalizeGrNo(memo.receivedOn)).filter(Boolean))];
+  const entries = grNos.length || serialNos.length
+    ? await EntryRegister.aggregate([
+      { $unwind: '$entries' },
+      {
+        $match: {
+          $expr: {
+            $or: [
+              {
+                $in: [
+                  { $toUpper: { $trim: { input: { $ifNull: ['$entries.grNo', ''] } } } },
+                  grNos
+                ]
+              },
+              {
+                $in: [
+                  { $toUpper: { $trim: { input: { $ifNull: ['$entries.sno', ''] } } } },
+                  serialNos
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          grNo: '$entries.grNo',
+          sno: '$entries.sno',
+          noOfPackages: { $ifNull: ['$entries.noOfPackages', ''] }
+        }
+      }
+    ])
+    : [];
+  const packageCountsByGrNo = new Map();
+  const packageCountsBySerialNo = new Map();
+
+  for (const entry of entries) {
+    const packageCount = String(entry.noOfPackages || '');
+    if (!packageCount) continue;
+
+    const grNo = normalizeGrNo(entry.grNo);
+    const serialNo = normalizeGrNo(entry.sno);
+    if (grNo && !packageCountsByGrNo.has(grNo)) {
+      packageCountsByGrNo.set(grNo, packageCount);
+    }
+    if (serialNo && !packageCountsBySerialNo.has(serialNo)) {
+      packageCountsBySerialNo.set(serialNo, packageCount);
+    }
+  }
+
+  return memos.map((memo) => {
+    const inventoryPackageCount =
+      packageCountsByGrNo.get(normalizeGrNo(memo.grNo)) ||
+      packageCountsBySerialNo.get(normalizeGrNo(memo.receivedOn));
+    return {
+      ...memo,
+      noOfPackages: inventoryPackageCount || memo.noOfPackages || ''
+    };
+  });
+};
 
 const findMemoByGrNo = (grNo, excludeId) => {
   const trimmed = String(grNo || '').trim();
@@ -179,7 +244,8 @@ exports.createCashMemo = async (req, res) => {
 exports.getCashMemos = async (req, res) => {
   try {
     const memos = await CashMemo.find().sort({ createdAt: -1 }).lean();
-    return sendResponse(res, 200, true, 'Cash memos fetched successfully', memos);
+    const memosWithPackages = await attachInventoryPackageCounts(memos);
+    return sendResponse(res, 200, true, 'Cash memos fetched successfully', memosWithPackages);
   } catch (error) {
     return sendResponse(res, 500, false, error.message);
   }
@@ -226,7 +292,8 @@ exports.getCashMemoById = async (req, res) => {
   try {
     const memo = await CashMemo.findById(req.params.id);
     if (!memo) return sendResponse(res, 404, false, 'Cash memo not found');
-    return sendResponse(res, 200, true, 'Cash memo fetched', memo);
+    const [memoWithPackages] = await attachInventoryPackageCounts([memo.toObject()]);
+    return sendResponse(res, 200, true, 'Cash memo fetched', memoWithPackages);
   } catch (error) {
     return sendResponse(res, 500, false, error.message);
   }

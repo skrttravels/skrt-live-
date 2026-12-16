@@ -114,7 +114,7 @@ export default function InventoryPage() {
   useEffect(() => { setPage(1); }, [query]);
 
   const exportCSV = () => {
-    const headers = ["S.No.", "From", "To", "G. R. No.", "Consignor", "Consignee", "No. of Packages", "Contents", "Freight", "Delivery Receipt No.", "Date of Delivery", "Delivery Status"];
+    const headers = ["S.No.", "From", "To", "G. R. No.", "Consignor", "Consignee", "No. of Packages", "Pvt Mark", "Contents", "Freight", "Delivery Receipt No.", "Date of Delivery", "Delivery Status"];
     api.get("/entry/inventory", { params: { q: query, all: true } }).then(({ data }) => {
     const rows = data.data.map((entry: any) => [
       entry.sno || "",
@@ -124,6 +124,7 @@ export default function InventoryPage() {
       entry.consignor || "",
       entry.consignee || "",
       entry.noOfPackages || "",
+      entry.pvtMark || "",
       entry.contents || "",
       entry.freight || "",
       entry.deliveryReceiptNo || "",
@@ -275,6 +276,7 @@ export default function InventoryPage() {
                     <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                       <div><span className="text-slate-500">G.R. No.: </span><span className="font-mono text-white">{entry.grNo}</span></div>
                       <div><span className="text-slate-500">Packages: </span><span className="text-white">{entry.noOfPackages}</span></div>
+                      <div className="truncate"><span className="text-slate-500">Pvt Mark: </span><span className="text-white">{entry.pvtMark}</span></div>
                       <div className="truncate"><span className="text-slate-500">Consignor: </span><span className="text-white">{entry.consignor}</span></div>
                       <div className="truncate"><span className="text-slate-500">Consignee: </span><span className="text-white">{entry.consignee}</span></div>
                       <div className="truncate"><span className="text-slate-500">Contents: </span><span className="text-white">{entry.contents}</span></div>
@@ -295,13 +297,14 @@ export default function InventoryPage() {
                       <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[6%]">From</th>
                       <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[6%]">To</th>
                       <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[7%]">G. R. No.</th>
-                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Consignor</th>
-                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Consignee</th>
-                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[7%]">No. of<br />Packages</th>
-                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Contents</th>
+                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[9%]">Consignor</th>
+                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[9%]">Consignee</th>
+                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[6%]">No. of<br />Packages</th>
+                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[8%]">Pvt Mark</th>
+                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[9%]">Contents</th>
                       <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[6%]">Freight</th>
-                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Delivery Receipt No.</th>
-                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[10%]">Date of Delivery</th>
+                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[9%]">Delivery Receipt No.</th>
+                      <th className="border-r border-slate-700 text-[#2388ff] uppercase font-bold p-2 w-[9%]">Date of Delivery</th>
                       <th className="text-[#2388ff] uppercase font-bold p-2 w-[8%]">Delivery Status</th>
                       <th className="text-[#2388ff] uppercase font-bold p-2 w-[4%]"></th>
                     </tr>
@@ -331,6 +334,7 @@ export default function InventoryPage() {
                         <td className="border border-slate-700 p-1.5 text-white max-w-[120px] truncate" title={entry.consignor}>{entry.consignor}</td>
                         <td className="border border-slate-700 p-1.5 text-white max-w-[120px] truncate" title={entry.consignee}>{entry.consignee}</td>
                         <td className="border border-slate-700 p-1.5 text-white text-center">{entry.noOfPackages}</td>
+                        <td className="border border-slate-700 p-1.5 text-white max-w-[120px] truncate" title={entry.pvtMark}>{entry.pvtMark}</td>
                         <td className="border border-slate-700 p-1.5 text-white max-w-[120px] truncate" title={entry.contents}>{entry.contents}</td>
                         <td className="border border-slate-700 p-1.5 font-mono text-white text-right">{entry.freight}</td>
                         <td className="border border-slate-700 p-1.5 font-mono text-white">{entry.deliveryReceiptNo}</td>

@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 
 import { CreateShipmentDialog } from "@/components/shipments/CreateShipmentDialog";
+import { shipmentReceiptPrintStyles } from "@/lib/shipment-receipt-print";
 import { ViewShipmentDialog } from "@/components/shipments/ViewShipmentDialog";
 import { ViewContactDialog } from "@/components/shipments/ViewContactDialog";
 import api from "@/lib/api";
@@ -196,25 +197,7 @@ function buildReceiptHtml(shipment: any): string {
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Receipt - ${shipment.consignmentNumber || ''}</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
-    body{background:#fff;padding:0;margin:0;}
-    .receipt{width:1000px;height:calc(240mm / 0.7 / 3);margin:0 auto;background:#fff;border:2px solid #000;}
-    table{width:100%;height:100%;border-collapse:collapse;}
-    td{border:1px solid #000;padding:6px;vertical-align:top;font-size:14px;}
-    .company{text-align:center;font-size:28px;font-weight:bold;font-family:"Times New Roman",serif;margin-bottom:5px;}
-    .sub{text-align:center;font-size:12px;line-height:1.5;}
-    .bold{font-weight:bold;}
-    .center{text-align:center;}
-    .copy-box{text-align:center;font-size:24px;font-weight:bold;vertical-align:middle;height:90px;}
-    .terms{font-size:12px;line-height:1.6;}
-    .sign{height:90px;text-align:center;vertical-align:bottom;padding-bottom:10px;}
-    .charges td{height:32px;}
-    .pdf-scale{transform:scale(0.7);transform-origin:top left;width:1000px;}
-    @page{size:210mm 240mm;margin:0;}
-    @media print{body{background:#fff;padding:0;margin:0;}.receipt{margin:0 auto;}.receipt:last-child{page-break-after:avoid;break-after:avoid;}}
-    @media not print{body{padding:0;margin:0;}}
-  </style>
+  <style>${shipmentReceiptPrintStyles}</style>
 </head>
 <body><div class="pdf-scale">${allReceipts}</div></body>
 </html>`;
@@ -351,7 +334,7 @@ export default function ShipmentsPage() {
       const phone = prompt("Enter client WhatsApp number (with or without country code):");
       if (!phone) { setSendingWhatsApp(null); return; }
       const html = buildReceiptHtml(shipment);
-      await generateAndSendPDF(phone, html, `receipt-${shipment.consignmentNumber || shipment.shipmentId || shipment._id}.pdf`, "portrait", [210, 240]);
+      await generateAndSendPDF(phone, html, `receipt-${shipment.consignmentNumber || shipment.shipmentId || shipment._id}.pdf`, "portrait", [210, 297]);
     } catch {
       // error already handled by generateAndSendPDF
     } finally {
