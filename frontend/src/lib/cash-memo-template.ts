@@ -3,6 +3,7 @@ export interface CashMemoData {
   grNo?: string;
   date?: string;
   receivedOn?: string;
+  noOfPackages?: string;
   from?: string;
   consignee?: string;
   through?: string;
@@ -36,6 +37,7 @@ export function fillCashMemoTemplate(template: string, data: CashMemoData): stri
     grNo: "",
     date: "",
     receivedOn: "",
+    noOfPackages: "",
     from: "",
     consignee: "",
     through: "",
@@ -60,6 +62,7 @@ export function fillCashMemoTemplate(template: string, data: CashMemoData): stri
     .replace(/\{\{GR_NO\}\}/g, d.grNo || "")
     .replace(/\{\{DATE\}\}/g, d.date || "")
     .replace(/\{\{RECEIVED_ON\}\}/g, d.receivedOn || "")
+    .replace(/\{\{NO_OF_PACKAGES\}\}/g, d.noOfPackages || "")
     .replace(/\{\{FROM\}\}/g, d.from || "")
     .replace(/\{\{CONSIGNEE\}\}/g, d.consignee || "")
     .replace(/\{\{THROUGH\}\}/g, d.through || "")

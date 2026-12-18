@@ -131,6 +131,7 @@ export default function CashMemosPage() {
         grNo: memo.grNo,
         date: year && month && day ? `${day}/${month}/${year}` : "",
         receivedOn: memo.receivedOn,
+        noOfPackages: memo.noOfPackages,
         from: memo.from,
         consignee: memo.consignee,
         through: memo.through,

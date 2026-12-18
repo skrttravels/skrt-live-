@@ -1526,6 +1526,7 @@ export default function FleetPage() {
                     grNo: previewData.grNo,
                     date: previewData.date ? (() => { const p = previewData.date.split("T")[0].split("-"); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : previewData.date; })() : "",
                     receivedOn: previewData.receivedOn,
+                    noOfPackages: previewData.noOfPackages,
                     from: previewData.from,
                     consignee: previewData.consignee,
                     through: previewData.through,

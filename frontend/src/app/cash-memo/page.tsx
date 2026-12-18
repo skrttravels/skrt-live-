@@ -271,6 +271,7 @@ export default function CashMemoPage() {
       grNo: form.grNo,
       date: fmtDate(form.date),
       receivedOn: form.receivedOn,
+      noOfPackages: form.noOfPackages,
       from: form.from,
       consignee: form.consignee,
       through: form.through,

@@ -10,9 +10,20 @@ const sendResponse = require('../../utils/response');
 
 const LIMIT = 8;
 
+const uniqueSuggestions = (values) => {
+  const unique = new Map();
+  for (const value of values) {
+    const suggestion = value.trim();
+    const key = suggestion.toLowerCase();
+    if (!unique.has(key)) unique.set(key, suggestion);
+    if (unique.size >= LIMIT) break;
+  }
+  return Array.from(unique.values());
+};
+
 const distinctSuggestions = async (queries, q) => {
   const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-  const values = new Set();
+  const values = new Map();
 
   for (const { model, field, filter } of queries) {
     const match = { [field]: regex };
@@ -20,14 +31,16 @@ const distinctSuggestions = async (queries, q) => {
     const docs = await model.distinct(field, match);
     for (const v of docs) {
       if (v && typeof v === 'string' && v.trim() && regex.test(v.trim())) {
-        values.add(v.trim());
+        const suggestion = v.trim();
+        const key = suggestion.toLowerCase();
+        if (!values.has(key)) values.set(key, suggestion);
       }
       if (values.size >= LIMIT) break;
     }
     if (values.size >= LIMIT) break;
   }
 
-  return Array.from(values).slice(0, LIMIT);
+  return Array.from(values.values()).slice(0, LIMIT);
 };
 
 exports.getSuggestions = async (req, res) => {
@@ -46,7 +59,7 @@ exports.getSuggestions = async (req, res) => {
         ], q);
 
         if (entryPartyResults.length >= LIMIT) {
-          results = entryPartyResults.slice(0, LIMIT);
+          results = uniqueSuggestions(entryPartyResults);
           return sendResponse(res, 200, true, 'Suggestions fetched', results);
         }
 
@@ -59,10 +72,7 @@ exports.getSuggestions = async (req, res) => {
           { model: Inventory, field: 'receiverName' },
         ], q);
 
-        results = [
-          ...entryPartyResults,
-          ...otherPartyResults.slice(0, LIMIT - entryPartyResults.length)
-        ];
+        results = uniqueSuggestions([...entryPartyResults, ...otherPartyResults]);
         return sendResponse(res, 200, true, 'Suggestions fetched', results);
       }
 
@@ -72,7 +82,7 @@ exports.getSuggestions = async (req, res) => {
         ], q);
 
         if (entryCargoResults.length >= LIMIT) {
-          results = entryCargoResults.slice(0, LIMIT);
+          results = uniqueSuggestions(entryCargoResults);
           return sendResponse(res, 200, true, 'Suggestions fetched', results);
         }
 
@@ -81,10 +91,7 @@ exports.getSuggestions = async (req, res) => {
           { model: Shipment, field: 'description' },
         ], q);
 
-        results = [
-          ...entryCargoResults,
-          ...otherCargoResults.slice(0, LIMIT - entryCargoResults.length)
-        ];
+        results = uniqueSuggestions([...entryCargoResults, ...otherCargoResults]);
         return sendResponse(res, 200, true, 'Suggestions fetched', results);
       }
 
@@ -97,7 +104,7 @@ exports.getSuggestions = async (req, res) => {
         ], q);
 
         if (entryBranchResults.length >= LIMIT) {
-          results = entryBranchResults.slice(0, LIMIT);
+          results = uniqueSuggestions(entryBranchResults);
           return sendResponse(res, 200, true, 'Suggestions fetched', results);
         }
 
@@ -107,10 +114,7 @@ exports.getSuggestions = async (req, res) => {
           { model: Inventory, field: 'destination' },
         ], q);
 
-        results = [
-          ...entryBranchResults,
-          ...otherBranchResults.slice(0, LIMIT - entryBranchResults.length)
-        ];
+        results = uniqueSuggestions([...entryBranchResults, ...otherBranchResults]);
         return sendResponse(res, 200, true, 'Suggestions fetched', results);
       }
 
@@ -127,7 +131,7 @@ exports.getSuggestions = async (req, res) => {
         ], q);
 
         if (entryVehicleResults.length >= LIMIT) {
-          results = entryVehicleResults.slice(0, LIMIT);
+          results = uniqueSuggestions(entryVehicleResults);
           return sendResponse(res, 200, true, 'Suggestions fetched', results);
         }
 
@@ -135,10 +139,7 @@ exports.getSuggestions = async (req, res) => {
           { model: Vehicle, field: 'vehicleNo' },
         ], q);
 
-        results = [
-          ...entryVehicleResults,
-          ...otherVehicleResults.slice(0, LIMIT - entryVehicleResults.length)
-        ];
+        results = uniqueSuggestions([...entryVehicleResults, ...otherVehicleResults]);
         return sendResponse(res, 200, true, 'Suggestions fetched', results);
       }
 
@@ -181,7 +182,7 @@ exports.getSuggestions = async (req, res) => {
         ], q);
 
         if (entryDriverResults.length >= LIMIT) {
-          results = entryDriverResults.slice(0, LIMIT);
+          results = uniqueSuggestions(entryDriverResults);
           return sendResponse(res, 200, true, 'Suggestions fetched', results);
         }
 
@@ -189,10 +190,7 @@ exports.getSuggestions = async (req, res) => {
           { model: Driver, field: 'name' },
         ], q);
 
-        results = [
-          ...entryDriverResults,
-          ...otherDriverResults.slice(0, LIMIT - entryDriverResults.length)
-        ];
+        results = uniqueSuggestions([...entryDriverResults, ...otherDriverResults]);
         return sendResponse(res, 200, true, 'Suggestions fetched', results);
       }
 

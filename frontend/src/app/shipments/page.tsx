@@ -93,7 +93,9 @@ function buildReceiptHtml(shipment: any): string {
     const p = ds.split("T")[0].split("-");
     return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ds;
   };
-  const pkg = shipment.quantity && shipment.packageType ? `${shipment.quantity} ${shipment.packageType}` : '—';
+  const pkg = [shipment.quantity, shipment.packageType]
+    .filter(value => value !== undefined && value !== null && value !== '')
+    .join(' ') || '—';
   const baseAmt = shipment.totalFreight || 0;
   const hamali = shipment.hamali || 0;
   const cartags = shipment.cartags || 0;
@@ -140,7 +142,7 @@ function buildReceiptHtml(shipment: any): string {
           </td>
         </tr>
         <tr>
-          <td class="center bold" width="10%">Packages</td>
+          <td class="center bold" width="10%">No. of Packages</td>
           <td class="center bold" colspan="3">Description</td>
           <td class="center bold">Weight Actual</td>
           <td class="center bold">Weight Charged</td>
