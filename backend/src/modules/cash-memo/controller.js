@@ -201,11 +201,6 @@ const syncDeliveryStatementForDate = async (dateStr) => {
 // @access  Private
 exports.createCashMemo = async (req, res) => {
   try {
-    const dup = await findMemoByGrNo(req.body.grNo);
-    if (dup) {
-      return sendResponse(res, 400, false, `Cash memo already exists for this G.R. No (D.R. No ${dup.drNo || '—'}). No new cash memo can be created for the same G.R. No.`);
-    }
-
     const memo = await CashMemo.create({
       ...req.body,
       date: req.body.date ? new Date(req.body.date) : Date.now(),

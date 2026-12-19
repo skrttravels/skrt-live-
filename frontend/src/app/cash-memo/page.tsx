@@ -66,7 +66,6 @@ export default function CashMemoPage() {
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const [fetchingGr, setFetchingGr] = useState(false);
-  const [grNoExists, setGrNoExists] = useState<string | null>(null);
   const [fetchingSno, setFetchingSno] = useState(false);
 
   const getNextDrNo = async () => {
@@ -124,7 +123,7 @@ export default function CashMemoPage() {
   useEffect(() => {
     if (editingId) return;
     setForm((prev) => prev.noOfPackages ? { ...prev, noOfPackages: "" } : prev);
-    if (!form.grNo.trim()) { setGrNoExists(null); return; }
+    if (!form.grNo.trim()) return;
     const timer = setTimeout(async () => {
       setFetchingGr(true);
       try {
@@ -143,14 +142,6 @@ export default function CashMemoPage() {
         }
       } catch {
         // not found – ignore
-      }
-      try {
-        const { data } = await api.get(`/cash-memo/grno/${encodeURIComponent(form.grNo.trim())}`);
-        if (data.success) {
-          setGrNoExists(data.data.drNo || "a cash memo");
-        }
-      } catch {
-        setGrNoExists(null);
       } finally {
         setFetchingGr(false);
       }
@@ -190,10 +181,6 @@ export default function CashMemoPage() {
   const handleSave = async () => {
     if (!form.drNo.trim()) { toast.error("D.R. No. is required"); return false; }
     if (!form.date) { toast.error("Date is required"); return false; }
-    if (grNoExists && !editingId) {
-      toast.error(`Cash memo (${grNoExists}) already exists for G.R. No ${form.grNo.trim()}. No new cash memo can be created for the same G.R. No.`);
-      return false;
-    }
     setSaving(true);
     try {
       const payload = {
@@ -467,12 +454,9 @@ export default function CashMemoPage() {
                   <div className="grid grid-cols-2 gap-x-6">
                     <div className="flex flex-col">
                       <div className="flex items-end gap-2">
-                        <span className={`text-sm font-bold whitespace-nowrap min-w-[70px] ${grNoExists ? "text-rose-400" : "text-[#2388ff]"}`}>G.R. No.</span>
-                        <input value={form.grNo} onChange={(e) => set("grNo", e.target.value)} placeholder="GR-4521" className={`flex-1 border-0 border-b bg-transparent text-sm outline-none px-1 py-1 min-w-0 placeholder:text-slate-500 placeholder:italic ${grNoExists ? "border-rose-500 text-rose-400" : "border-blue-800 text-white"}`} />
+                        <span className="text-sm font-bold whitespace-nowrap min-w-[70px] text-[#2388ff]">G.R. No.</span>
+                        <input value={form.grNo} onChange={(e) => set("grNo", e.target.value)} placeholder="GR-4521" className="flex-1 border-0 border-b border-blue-800 bg-transparent text-sm text-white outline-none px-1 py-1 min-w-0 placeholder:text-slate-500 placeholder:italic" />
                       </div>
-                      {grNoExists && (
-                        <p className="text-[10px] text-rose-400 mt-1">Cash memo ({grNoExists}) already exists for this G.R. No - cannot create another.</p>
-                      )}
                     </div>
                     <div className="flex items-end gap-2">
                       <span className="text-sm font-bold text-[#2388ff] whitespace-nowrap min-w-[30px]">Dt</span>
